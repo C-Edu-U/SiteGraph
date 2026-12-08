@@ -1,0 +1,49 @@
+
+@prefix bot:  <https://w3id.org/bot#> .
+@prefix sg:   <https://example.org/sitegraph#> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix sgsh: <https://example.org/sitegraph/shapes#> .
+
+sgsh:ElementShape a sh:NodeShape ;
+    sh:targetClass bot:Element ;
+    sh:property [
+        sh:path [ sh:inversePath bot:containsElement ] ;    # "who contains me?"
+        sh:minCount 1 ; sh:maxCount 1 ; sh:or ( [ sh:class bot:Space ] [ sh:class bot:Storey ] ) ;
+        sh:message "Every element must be contained in exactly one storey or space." ] ;
+    sh:property [
+        sh:path sg:globalId ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "Every element needs exactly one IFC GlobalId." ] .
+
+sgsh:StoreyShape a sh:NodeShape ;
+    sh:targetClass bot:Storey ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ] ;
+    sh:property [ sh:path sg:elevation ; sh:datatype xsd:decimal ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+sgsh:ObservationShape a sh:NodeShape ;
+    sh:targetClass sosa:Observation ;
+    sh:property [ sh:path sosa:resultTime ; sh:datatype xsd:dateTime ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "An observation needs exactly one timestamp." ] ;
+    sh:property [ sh:path sosa:madeBySensor ; sh:class sosa:Sensor ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "An observation needs exactly one sensor (its source)." ] ;
+    sh:property [ sh:path sosa:hasFeatureOfInterest ; sh:class bot:Element ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "An observation must point at exactly one building element." ] ;
+    sh:property [ sh:path sg:confidence ; sh:datatype xsd:decimal ; sh:minCount 1 ;
+                  sh:minInclusive 0 ; sh:maxInclusive 1 ;
+                  sh:message "Confidence must be a decimal between 0 and 1." ] ;
+    sh:property [ sh:path prov:wasGeneratedBy ; sh:minCount 1 ;
+                  sh:message "An observation needs provenance (prov:wasGeneratedBy)." ] .
+
+sgsh:StoreyMembership a sh:NodeShape ;
+    sh:targetClass bot:Element ;
+    sh:property [
+        sh:path ( [ sh:inversePath bot:containsElement ]
+                  [ sh:zeroOrMorePath [ sh:inversePath bot:hasSpace ] ] ) ;
+        sh:qualifiedValueShape [ sh:class bot:Storey ] ;
+        sh:qualifiedMinCount 1 ; sh:qualifiedMaxCount 1 ;
+        sh:message "Every element must resolve to exactly one storey, directly or through its space." ] .

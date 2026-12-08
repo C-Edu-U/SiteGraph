@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sitegraph"
+version = "0.1.0"
+description = "Query Linked Building Data and simulated site evidence with a local LLM."
+readme = "README.md"
+license = {file = "LICENSE"}
+requires-python = ">=3.10"
+dependencies = ["ifcopenshell>=0.8,<0.9", "rdflib>=7,<8", "pyshacl>=0.30,<1"]
+
+[project.scripts]
+sitegraph = "sitegraph.cli:main"
+
+[tool.setuptools.package-data]
+sitegraph = ["*.rq", "*.ttl"]
+
+

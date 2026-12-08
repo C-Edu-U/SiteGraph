@@ -1,0 +1,8 @@
+PREFIX bot: <https://w3id.org/bot#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?storey (COUNT(DISTINCT ?space) AS ?spaces) WHERE {
+  ?floor a bot:Storey ; rdfs:label ?storey .
+  OPTIONAL { ?floor bot:hasSpace+ ?space . }
+}
+GROUP BY ?floor ?storey
+ORDER BY ?storey

@@ -1,0 +1,9 @@
+PREFIX bot: <https://w3id.org/bot#>
+PREFIX sg: <https://example.org/sitegraph#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?storey ?wallId WHERE {
+  ?floor a bot:Storey ; rdfs:label ?storey .
+  ?floor bot:hasSpace*/bot:containsElement ?wall .
+  ?wall a sg:Wall ; sg:globalId ?wallId .
+}
+ORDER BY ?storey ?wallId

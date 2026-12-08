@@ -1,0 +1,17 @@
+PREFIX sg: <https://example.org/sitegraph#>
+PREFIX bot: <https://w3id.org/bot#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX sosa: <http://www.w3.org/ns/sosa/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?wallId ?obs ?camera ?time ?confidence WHERE {
+ GRAPH <https://example.org/graph/planned> {
+   ?level a bot:Storey ; rdfs:label "Level 2" ; bot:hasSpace*/bot:containsElement ?wall .
+   ?wall a sg:Wall ; sg:globalId ?wallId .
+ }
+ GRAPH <https://example.org/graph/derived> { ?wall sg:status sg:Confirmed ; sg:evidence ?obs }
+ GRAPH <https://example.org/graph/observed> {
+   ?obs sosa:hasFeatureOfInterest ?wall ; sg:detectedClass sg:Wall ; sg:simulated true ;
+        sosa:resultTime ?time ; sosa:madeBySensor ?camera ; sg:confidence ?confidence .
+   FILTER (?time >= "2026-11-16T00:00:00Z"^^xsd:dateTime && ?confidence >= 0.80)
+ }
+} ORDER BY ?time ?wallId ?obs
